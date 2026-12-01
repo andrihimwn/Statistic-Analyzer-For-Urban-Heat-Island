@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UHI Pontianak — Statistic Analyzer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#071b22;--panel:#102a33;--panel2:#143640;--line:#244852;--text:#eaf5f4;--muted:#9db8bd;--teal:#35d0ad;--blue:#66b6f0;--orange:#ffb45c;--red:#ff716b;--green:#62d6a7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#143c43 0,#071b22 42%);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+.app{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}.side{padding:22px 16px;background:#06151c;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px}.brand{display:flex;gap:11px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid var(--line)}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#35d0ad,#2d8ec2);display:grid;place-items:center;color:#06242b;font-size:23px;font-weight:900}.brand strong{display:block;font-size:17px;letter-spacing:.4px}.brand small{font-size:10px;color:var(--muted);letter-spacing:1.2px}.nav{display:grid;gap:7px}.nav button{border:0;text-align:left;padding:11px 12px;border-radius:9px;background:transparent;color:#bcd2d5;cursor:pointer}.nav button.active,.nav button:hover{background:#17434b;color:#fff}.sidefoot{margin-top:auto;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding:14px 8px}.main{min-width:0}.top{padding:20px 26px;border-bottom:1px solid var(--line);background:#0a222aeb;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.top h1{margin:0;font-size:23px}.top p{margin:4px 0 0;color:var(--muted);font-size:12px}.tag{padding:7px 10px;border-radius:30px;border:1px solid #805a2a;color:#ffd092;background:#392c1c;font-size:11px;font-weight:800}.content{padding:20px 24px;display:grid;gap:16px}.banner{padding:12px 15px;border:1px solid #755a2b;background:#2b281d;border-radius:10px;color:#f7d89d;font-size:12px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#102c35,#0c242c);border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0;box-shadow:0 10px 30px #00000018}.klabel{font-size:11px;color:var(--muted)}.kval{font-size:27px;font-weight:800;letter-spacing:-.7px;margin-top:4px}.ksub{font-size:10px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.card h2{font-size:15px;margin:0 0 12px}.chartbox{height:280px;position:relative}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn,button,input,select{font:inherit}.btn{border:1px solid var(--line);background:#143640;color:var(--text);border-radius:8px;padding:9px 12px;cursor:pointer}.btn.primary{background:var(--teal);color:#06242b;border-color:var(--teal);font-weight:800}.btn:hover{filter:brightness(1.08)}input[type=file]{max-width:100%;color:var(--muted)}input[type=number],select{background:#071b22;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px;max-width:100%}.tablewrap{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#163740;color:#bfe0e0;position:sticky;top:0}td{color:#e3efef}.muted{color:var(--muted)}.status{font-size:12px;color:var(--green);margin-top:8px}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0a2028;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer}.tab.active{background:#17434b;color:#fff;border-color:#26796e}.section{display:none;gap:15px}.section.active{display:grid}.small{font-size:11px;color:var(--muted)}.formula{padding:12px;background:#071b22;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}.pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#17434b;color:#8ee6d1;font-size:10px}.metricgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.notice{font-size:12px;color:var(--muted);line-height:1.6}.footer{padding:0 24px 20px;color:var(--muted);font-size:10px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.side{padding:12px;gap:8px}.brand{padding:2px 6px 10px}.nav{grid-template-columns:repeat(3,minmax(0,1fr))}.nav button{text-align:center;padding:9px 4px;font-size:11px}.sidefoot{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.top{padding:16px}.content{padding:12px}.footer{padding:0 12px 16px}}
+@media(max-width:520px){.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.kval{font-size:22px}.kpis{gap:8px}.card{padding:12px}.chartbox{height:235px}.metricgrid{grid-template-columns:1fr}.top h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">Σ</div><div><strong>UHI STAT ANALYZER</strong><small>EAP–EDSS • PONTIANAK</small></div></div>
+ <nav class="nav" id="nav">
+  <button class="active" data-tab="dashboard">▦ Dashboard</button>
+  <button data-tab="data">▤ Data & Impor</button>
+  <button data-tab="descriptive">∑ Statistik Deskriptif</button>
+  <button data-tab="correlation">↔ Korelasi Pearson</button>
+  <button data-tab="regression">ƒ Regresi</button>
+  <button data-tab="trend">⌁ Tren Temporal</button>
+  <button data-tab="uhi">♨ Analisis UHI</button>
+  <button data-tab="export">⇩ Ekspor & Laporan</button>
+ </nav>
+ <div class="sidefoot">UHI Pontianak Statistic Analyzer<br>Versi 1.0 • Analisis di browser<br>Data dummy harus diberi label simulasi.</div>
+</aside>
+<main class="main">
+<header class="top"><div><h1>Urban Heat Island — Statistic Analyzer</h1><p>Impor Excel/CSV, hitung statistik, uji hubungan indikator, dan ekspor hasil.</p></div><span class="tag" id="dataTag">DUMMY / SIMULASI</span></header>
+<div class="content">
+<div class="banner" id="banner"><b>Mode simulasi:</b> data bawaan adalah data dummy. Impor file Excel atau CSV sendiri untuk mengganti dataset aktif. Hasil tidak otomatis mewakili kondisi aktual Kota Pontianak.</div>
+<section class="section active" id="section-dashboard">
+ <div class="kpis">
+  <div class="card"><div class="klabel">Record valid</div><div class="kval" id="kCount">—</div><div class="ksub">Baris yang terbaca</div></div>
+  <div class="card"><div class="klabel">Rata-rata LST</div><div class="kval" id="kLst">—</div><div class="ksub">°C</div></div>
+  <div class="card"><div class="klabel">Rata-rata NDVI</div><div class="kval" id="kNdvi">—</div><div class="ksub">Indikator kehijauan</div></div>
+  <div class="card"><div class="klabel">Rata-rata NDBI</div><div class="kval" id="kNdbi">—</div><div class="ksub">Indikator kawasan terbangun</div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2>Distribusi LST</h2><div class="chartbox"><canvas id="histChart"></canvas></div><div class="small">Distribusi nilai suhu permukaan pada dataset aktif.</div></div>
+  <div class="card"><h2>Rata-rata LST per Tahun</h2><div class="chartbox"><canvas id="yearChart"></canvas></div><div class="small">Hanya bermakna jika kolom tanggal/tahun mewakili observasi temporal yang valid.</div></div>
+ </div>
+ <div class="card"><h2>Pratinjau data aktif</h2><div class="tablewrap"><table><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table></div><div class="status" id="previewStatus"></div></div>
+</section>
+<section class="section" id="section-data">
+ <div class="card"><h2>Impor dataset Excel / CSV</h2><p class="notice">Format didukung: .xlsx, .xls, dan .csv. Kolom yang dikenali secara otomatis: <b>LST_C, NDVI, NDBI, latitude, longitude, date, year, month, wilayah, id</b>. Nama kolom tidak peka huruf besar/kecil. CSV yang hanya berisi katalog scene satelit tanpa nilai piksel tidak bisa dipakai untuk menghitung LST/NDVI/NDBI.</p>
+ <div class="controls"><input id="csvFile" type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"><button class="btn primary" id="importBtn">Impor & Hitung</button><button class="btn" id="loadDemo">Muat data dummy</button><button class="btn" id="deleteData" style="border-color:#ff716b;color:#ffaaa5">Hapus semua data</button><button class="btn" id="downloadTemplate">Unduh template CSV</button></div>
+ <div class="status" id="importStatus">Menunggu file Excel (.xlsx/.xls) atau CSV.</div></div>
+ <div class="card"><h2>Validasi data</h2><div id="validation" class="notice">Belum ada validasi.</div></div>
+ <div class="card"><h2>Semua record (maks. 500 baris ditampilkan)</h2><div class="tablewrap"><table><thead id="allHead"></thead><tbody id="allBody"></tbody></table></div><div class="small" id="tableInfo"></div></div>
+</section>
+<section class="section" id="section-descriptive">
+ <div class="card"><h2>Statistik deskriptif</h2><p class="notice">Menghitung jumlah data valid, rata-rata, median, simpangan baku sampel, minimum, maksimum, dan rentang.</p><div class="tablewrap"><table><thead id="descHead"></thead><tbody id="descBody"></tbody></table></div><div class="chartbox"><canvas id="meanChart"></canvas></div></div>
+</section>
+<section class="section" id="section-correlation">
+ <div class="card"><h2>Matriks korelasi Pearson</h2><p class="notice">Korelasi Pearson mengukur hubungan linear. Korelasi bukan bukti sebab-akibat. Interpretasi memerlukan pemeriksaan pencilan, bentuk sebaran, dan independensi observasi.</p><div class="tablewrap"><table><thead id="corrHead"></thead><tbody id="corrBody"></tbody></table></div><div class="grid2"><div class="card"><h2>Scatter plot LST vs NDVI</h2><div class="chartbox"><canvas id="scatterNdvi"></canvas></div></div><div class="card"><h2>Scatter plot LST vs NDBI</h2><div class="chartbox"><canvas id="scatterNdbi"></canvas></div></div></div></section>
+<section class="section" id="section-regression">
+ <div class="card"><h2>Regresi linear berganda</h2><p class="notice">Model: LST_C = β₀ + β₁(NDVI) + β₂(NDBI). Perhitungan OLS dilakukan di browser dengan eliminasi Gauss. Model memerlukan setidaknya tiga observasi valid dan variasi prediktor.</p><div id="regEquation" class="formula">Belum dihitung.</div><div class="metricgrid" id="regMetrics"></div><h2 style="margin-top:20px">Diagnostik ringkas</h2><div id="regNotes" class="notice"></div></div>
+</section>
+<section class="section" id="section-trend">
+ <div class="card"><h2>Tren temporal</h2><p class="notice">Mengelompokkan rata-rata LST berdasarkan tahun. Tren hanya boleh ditafsirkan bila tanggal pengamatan benar, konsisten secara musiman, dan bukan sekadar pengulangan nilai buatan.</p><div class="chartbox"><canvas id="trendChart"></canvas></div><div class="tablewrap"><table><thead id="trendHead"></thead><tbody id="trendBody"></tbody></table></div><div id="trendNote" class="notice"></div></div>
+</section>
+<section class="section" id="section-uhi">
+ <div class="card"><h2>Selisih suhu urban–referensi (contoh intensitas UHI permukaan)</h2><p class="notice">Pilih kelompok yang tersedia pada kolom wilayah. Kelompok urban dan referensi harus ditetapkan berdasarkan tutupan lahan dan metode yang dapat dipertanggungjawabkan. Hasil dummy bukan intensitas UHI aktual.</p>
+ <div class="controls"><label for="urbanGroup">Kelompok urban</label><select id="urbanGroup"></select><label for="refGroup">Kelompok referensi</label><select id="refGroup"></select><button class="btn primary" id="calcUhi">Hitung ΔT</button></div>
+ <div id="uhiResult" style="margin-top:15px"></div><div class="formula" style="margin-top:12px">ΔT_UHI = rata-rata LST kelompok urban − rata-rata LST kelompok referensi</div></div>
+</section>
+<section class="section" id="section-export">
+ <div class="card"><h2>Ekspor hasil analisis</h2><p class="notice">Ekspor CSV hasil statistik, matriks korelasi, ringkasan tren, atau dataset aktif. Semua file diberi keterangan status dataset.</p><div class="controls"><button class="btn primary" id="exportData">Ekspor dataset CSV</button><button class="btn" id="exportStats">Ekspor statistik CSV</button><button class="btn" id="exportCorr">Ekspor korelasi CSV</button><button class="btn" id="exportTrend">Ekspor tren CSV</button><button class="btn" id="exportReport">Ekspor laporan HTML</button></div><div id="exportStatus" class="status"></div></div>
+ <div class="card"><h2>Metode & rumus</h2><div class="formula">Rata-rata: x̄ = Σxᵢ / n<br>Varians sampel: s² = Σ(xᵢ − x̄)² / (n − 1)<br>Simpangan baku: s = √s²<br>Pearson: r = Σ[(xᵢ − x̄)(yᵢ − ȳ)] / √[Σ(xᵢ − x̄)² Σ(yᵢ − ȳ)²]<br>NDVI = (NIR − Red) / (NIR + Red)<br>NDBI = (SWIR1 − NIR) / (SWIR1 + NIR)<br>Landsat C2 L2 LST (°C) = [DN × 0,00341802 + 149,0] − 273,15</div></div>
+</section>
+</div>
+<div class="footer">UHI Statistic Analyzer V1.0 • HTML lokal • Analisis dijalankan di browser • Data dummy diberi label simulasi.</div>
+</main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let records=[], charts={}, datasetName='Dummy bawaan', dataStatus='DUMMY_SIMULASI', columns=[];
+const vars=['LST_C','NDVI','NDBI'];
+const demo=[];
+const rng=(seed)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const rand=rng(20261016);
+const districts=[
+ ['Pontianak Kota',-.0265,109.337,.10,.30],
+ ['Pontianak Barat',-.0200,109.310,0,.38],
+ ['Pontianak Selatan',-.0550,109.337,.08,.32],
+ ['Pontianak Tenggara',-.0650,109.365,-.12,.25],
+ ['Pontianak Timur',-.0200,109.370,.06,.36],
+ ['Pontianak Utara',.0150,109.340,-.04,.27]
+];
+let sid=0;
+for(const [wilayah,lat0,lon0,off,gb] of districts){
+ for(let j=0;j<8;j++){
+  sid++; const lat=lat0+(rand()-.5)*.016, lon=lon0+(rand()-.5)*.016;
+  const nv=Math.max(.08,Math.min(.68,gb+(rand()-.5)*.16));
+  const nb=Math.max(.05,Math.min(.65,.46-.55*nv+(rand()-.5)*.14+off*.25));
+  for(let m=0;m<36;m++){
+   const year=2020+Math.floor(m/12), month=m%12+1;
+   const season=1.1*Math.cos(2*Math.PI*(month-8)/12), trend=.045*(year-2020);
+   const lst=34+off+season+1.55*(nb-.25)-2.3*(nv-.3)+trend+(rand()-.5)*1.5;
+   const ndvi=Math.max(-.1,Math.min(.85,nv+(rand()-.5)*.07+.015*Math.sin(2*Math.PI*(month-1)/12)));
+   const ndbi=Math.max(-.2,Math.min(.8,nb+(rand()-.5)*.08));
+   demo.push({id:`P${String(sid).padStart(3,'0')}_${year}${String(month).padStart(2,'0')}`,date:`${year}-${String(month).padStart(2,'0')}-15`,year,month,wilayah,site_id:`P${String(sid).padStart(3,'0')}`,latitude:+lat.toFixed(6),longitude:+lon.toFixed(6),LST_C:+lst.toFixed(3),NDVI:+ndvi.toFixed(4),NDBI:+ndbi.toFixed(4),data_status:'DUMMY_SIMULASI'});
+  }
+ }
+}
+function normKey(k){return String(k||'').trim().replace(/^\uFEFF/,'').toLowerCase().replace(/[\s\-()°]/g,'').replace(/_/g,'')}
+function canonical(k){
+ const n=normKey(k);
+ const map={lst:'LST_C',lstc:'LST_C',lstcelsius:'LST_C',surfacetemperature:'LST_C',ndvi:'NDVI',ndbi:'NDBI',latitude:'latitude',lat:'latitude',longitude:'longitude',lon:'longitude',long:'longitude',date:'date',tanggal:'date',year:'year',tahun:'year',month:'month',bulan:'month',wilayah:'wilayah',kecamatan:'wilayah',district:'wilayah',id:'id',siteid:'site_id',datastatus:'data_status'};
+ return map[n]||String(k||'').trim();
+}
+function parseCSV(text){
+ const rows=[];let row=[],field='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(c==='"'&&q&&n==='"'){field+='"';i++}
+  else if(c==='"')q=!q;
+  else if(c===','&&!q){row.push(field);field=''}
+  else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(field);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];field=''}
+  else field+=c;
+ }
+ if(field.length||row.length){row.push(field);if(row.some(v=>v.trim()!==''))rows.push(row)}
+ if(rows.length<2)throw Error('CSV harus memiliki header dan minimal satu baris data.');
+ const heads=rows[0].map(canonical);
+ return rows.slice(1).map(a=>{const o={};heads.forEach((h,i)=>{let v=(a[i]??'').trim();if(v!==''&&['LST_C','NDVI','NDBI','latitude','longitude','year','month'].includes(h)){const z=Number(v.replace(',','.'));o[h]=Number.isFinite(z)?z:null}else o[h]=v});return o});
+}
+function parseExcel(buffer){
+  if(typeof XLSX==='undefined') throw Error('Pustaka pembaca Excel tidak termuat. Pastikan internet aktif lalu muat ulang aplikasi.');
+  const wb=XLSX.read(buffer,{type:'array',cellDates:true});
+  if(!wb.SheetNames.length) throw Error('File Excel tidak memiliki sheet.');
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false,blankrows:false});
+  if(raw.length<2) throw Error('Sheet Excel harus memiliki header dan minimal satu baris data.');
+  const heads=raw[0].map(canonical);
+  return raw.slice(1).filter(a=>a.some(v=>String(v??'').trim()!=='')).map(a=>{
+    const o={};
+    heads.forEach((h,i)=>{
+      let v=String(a[i]??'').trim();
+      if(v!==''&&['LST_C','NDVI','NDBI','latitude','longitude','year','month'].includes(h)){
+        // Excel may render decimals with comma according to locale; remove grouping separators only when unambiguous.
+        let normalized=v;
+        if(/^[-+]?\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(normalized)) normalized=normalized.replace(/\\./g,'').replace(',','.');
+        else normalized=normalized.replace(',','.');
+        const z=Number(normalized); o[h]=Number.isFinite(z)?z:null;
+      } else o[h]=v;
+    });
+    return o;
+  });
+}
+function num(r,k){const x=Number(r[k]);return r[k]!==''&&r[k]!=null&&Number.isFinite(x)?x:null}
+function validFor(k){return records.filter(r=>num(r,k)!==null)}
+function values(k){return validFor(k).map(r=>num(r,k))}
+function mean(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN}
+function median(a){if(!a.length)return NaN;const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function sd(a){if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))}
+function fmt(x,d=3){return Number.isFinite(x)?x.toFixed(d):'—'}
+function pearson(a,b){const n=Math.min(a.length,b.length);if(n<2)return NaN;const x=a.slice(0,n),y=b.slice(0,n),mx=mean(x),my=mean(y);let top=0,dx=0,dy=0;for(let i=0;i<n;i++){top+=(x[i]-mx)*(y[i]-my);dx+=(x[i]-mx)**2;dy+=(y[i]-my)**2}return dx&&dy?top/Math.sqrt(dx*dy):NaN}
+function createChart(id,type,data,opts={}){if(charts[id])charts[id].destroy();const ctx=$(id);if(!ctx)return;charts[id]=new Chart(ctx,{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#d8ebeb'}},...opts.plugins},scales:{x:{ticks:{color:'#9db8bd'},grid:{color:'#244852'}},y:{ticks:{color:'#9db8bd'},grid:{color:'#244852'}},...opts.scales},...opts}})}
+function setTable(headId,bodyId,heads,rows){$(headId).innerHTML='<tr>'+heads.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';$ (bodyId).innerHTML=rows.map(row=>'<tr>'+row.map(v=>`<td>${esc(v==null?'':v)}</td>`).join('')+'</tr>').join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ columns=[...new Set(records.flatMap(r=>Object.keys(r)))];
+ $('dataTag').textContent=dataStatus==='DUMMY_SIMULASI'?'DUMMY / SIMULASI':'DATA IMPOR';
+ $('banner').innerHTML=dataStatus==='DUMMY_SIMULASI'?'<b>Mode simulasi:</b> dataset buatan untuk uji fungsi. Angka tidak mewakili pengukuran aktual Kota Pontianak.':'<b>Dataset impor:</b> '+esc(datasetName)+'. Periksa sumber, tanggal, satuan, dan metode sebelum menyimpulkan.';
+ $('kCount').textContent=records.length.toLocaleString('id-ID');
+ $('kLst').textContent=fmt(mean(values('LST_C')),2);
+ $('kNdvi').textContent=fmt(mean(values('NDVI')),3);
+ $('kNdbi').textContent=fmt(mean(values('NDBI')),3);
+ const showCols=columns;
+ setTable('previewHead','previewBody',showCols,records.slice(0,8).map(r=>showCols.map(c=>r[c])));
+ $('previewStatus').textContent=`Menampilkan 8 dari ${records.length.toLocaleString('id-ID')} record.`;
+ setTable('allHead','allBody',showCols,records.slice(0,500).map(r=>showCols.map(c=>r[c])));
+ $('tableInfo').textContent=`Menampilkan ${Math.min(500,records.length).toLocaleString('id-ID')} dari ${records.length.toLocaleString('id-ID')} record dan seluruh ${columns.length} kolom; ekspor dataset menyertakan seluruh record.`;
+ if(!records.length){
+   ['histChart','yearChart','meanChart','scatterNdvi','scatterNdbi','trendChart'].forEach(id=>{if(charts[id]){charts[id].destroy();delete charts[id]}});
+   $('validation').textContent='Data kosong. Impor CSV atau muat data dummy untuk memulai analisis.';
+   $('previewStatus').textContent='Belum ada data.';
+   $('importStatus').textContent='Semua data telah dihapus. Impor CSV atau muat data dummy.';
+   $('descBody').innerHTML='';$('corrBody').innerHTML='';$('trendBody').innerHTML='';
+   $('regEquation').textContent='Belum ada data untuk regresi.';$('regMetrics').innerHTML='';$('regNotes').textContent='Impor data untuk menjalankan regresi.';
+   $('trendNote').textContent='Impor data dengan kolom tahun/tanggal untuk melihat tren.';
+   $('uhiResult').textContent='Impor data untuk menghitung ΔT.';
+   return;
+ }
+ const lst=values('LST_C');const min=Math.min(...lst),max=Math.max(...lst),bins=8,counts=Array(bins).fill(0),labels=[];
+ for(let i=0;i<bins;i++)labels.push(`${(min+(max-min)*i/bins).toFixed(1)}–${(min+(max-min)*(i+1)/bins).toFixed(1)}`);
+ lst.forEach(v=>{const ix=Math.min(bins-1,Math.floor((v-min)/(max-min||1)*bins));counts[ix]++});
+ createChart('histChart','bar',{labels,datasets:[{label:'Jumlah record',data:counts,backgroundColor:'#35d0ad'}]});
+ const byYear={};records.forEach(r=>{let y=num(r,'year');if(y===null&&r.date){const m=String(r.date).match(/(19|20)\d{2}/);if(m)y=+m[0]}if(y!==null&&num(r,'LST_C')!==null){(byYear[y]??=[]).push(num(r,'LST_C'))}});
+ const years=Object.keys(byYear).sort((a,b)=>+a-+b);
+ createChart('yearChart','line',{labels:years,datasets:[{label:'Rata-rata LST (°C)',data:years.map(y=>mean(byYear[y])),borderColor:'#66b6f0',backgroundColor:'#66b6f0',tension:.25}]});
+ renderDescriptive();renderCorrelation();renderRegression();renderTrend();renderUhiGroups();
+}
+function renderDescriptive(){
+ const rows=vars.map(k=>{const a=values(k);return [k,a.length,fmt(mean(a)),fmt(median(a)),fmt(sd(a)),fmt(Math.min(...a)),fmt(Math.max(...a)),fmt(Math.max(...a)-Math.min(...a))]});
+ setTable('descHead','descBody',['Variabel','N valid','Rata-rata','Median','SD sampel','Minimum','Maksimum','Rentang'],rows);
+ createChart('meanChart','bar',{labels:['LST_C','NDVI','NDBI'],datasets:[{label:'Rata-rata variabel (skala asli)',data:vars.map(k=>mean(values(k))),backgroundColor:['#ffb45c','#35d0ad','#66b6f0']}]});
+}
+function renderCorrelation(){
+ const matrix=vars.map(a=>[a,...vars.map(b=>fmt(pearson(records.filter(r=>num(r,a)!==null&&num(r,b)!==null).map(r=>num(r,a)),records.filter(r=>num(r,a)!==null&&num(r,b)!==null).map(r=>num(r,b))),3))]);
+ setTable('corrHead','corrBody',['Variabel',...vars],matrix);
+ const nd=records.filter(r=>num(r,'LST_C')!==null&&num(r,'NDVI')!==null),nb=records.filter(r=>num(r,'LST_C')!==null&&num(r,'NDBI')!==null);
+ createChart('scatterNdvi','scatter',{datasets:[{label:'Record',data:nd.map(r=>({x:num(r,'NDVI'),y:num(r,'LST_C')})),backgroundColor:'#35d0ad',pointRadius:3}]},{scales:{x:{title:{display:true,text:'NDVI',color:'#d8ebeb'},ticks:{color:'#9db8bd'},grid:{color:'#244852'}},y:{title:{display:true,text:'LST (°C)',color:'#d8ebeb'},ticks:{color:'#9db8bd'},grid:{color:'#244852'}}}});
+ createChart('scatterNdbi','scatter',{datasets:[{label:'Record',data:nb.map(r=>({x:num(r,'NDBI'),y:num(r,'LST_C')})),backgroundColor:'#ffb45c',pointRadius:3}]},{scales:{x:{title:{display:true,text:'NDBI',color:'#d8ebeb'},ticks:{color:'#9db8bd'},grid:{color:'#244852'}},y:{title:{display:true,text:'LST (°C)',color:'#d8ebeb'},ticks:{color:'#9db8bd'},grid:{color:'#244852'}}}});
+}
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;if(Math.abs(M[p][i])<1e-12)throw Error('Matriks singular: prediktor mungkin konstan atau saling bergantung.');[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];for(let k=i;k<=n;k++)M[i][k]/=d;for(let j=0;j<n;j++){if(j===i)continue;const f=M[j][i];for(let k=i;k<=n;k++)M[j][k]-=f*M[i][k]}}return M.map(r=>r[n])}
+function renderRegression(){
+ const rows=records.filter(r=>vars.every(k=>num(r,k)!==null));
+ if(rows.length<4){$('regEquation').textContent='Data valid belum cukup untuk model.';$('regMetrics').innerHTML='';$('regNotes').textContent='Impor minimal empat baris dengan LST_C, NDVI, dan NDBI numerik.';return}
+ try{
+  const X=rows.map(r=>[1,num(r,'NDVI'),num(r,'NDBI')]),y=rows.map(r=>num(r,'LST_C')),A=Array.from({length:3},(_,i)=>Array.from({length:3},(_,j)=>X.reduce((s,x)=>s+x[i]*x[j],0))),b=Array.from({length:3},(_,i)=>X.reduce((s,x,k)=>s+x[i]*y[k],0)),beta=solve(A,b),yh=X.map(x=>x.reduce((s,v,i)=>s+v*beta[i],0)),ym=mean(y),sse=y.reduce((s,v,i)=>s+(v-yh[i])**2,0),sst=y.reduce((s,v)=>s+(v-ym)**2,0),r2=1-sse/sst;
+  $('regEquation').textContent=`LST_C = ${fmt(beta[0],4)} ${beta[1]>=0?'+':'−'} ${fmt(Math.abs(beta[1]),4)}×NDVI ${beta[2]>=0?'+':'−'} ${fmt(Math.abs(beta[2]),4)}×NDBI`;
+  $('regMetrics').innerHTML=[['R²',fmt(r2,4)],['N observasi',rows.length.toLocaleString('id-ID')],['Prediktor','2']].map(([a,b])=>`<div class="card"><div class="klabel">${a}</div><div class="kval">${b}</div></div>`).join('');
+  $('regNotes').textContent=`R² = ${fmt(r2,4)}. Model ini hanya menunjukkan kecocokan pada dataset aktif. Belum dihitung p-value, interval kepercayaan, uji residual, atau multikolinearitas; jangan memakai koefisien sebagai bukti kausal.`;
+ }catch(e){$('regEquation').textContent='Regresi tidak dapat dihitung.';$('regMetrics').innerHTML='';$('regNotes').textContent=e.message}
+}
+function renderTrend(){
+ const groups={};records.forEach(r=>{let y=num(r,'year');if(y===null&&r.date){const m=String(r.date).match(/(19|20)\d{2}/);if(m)y=+m[0]}const l=num(r,'LST_C');if(y!==null&&l!==null)(groups[y]??=[]).push(l)});
+ const years=Object.keys(groups).sort((a,b)=>+a-+b),av=years.map(y=>mean(groups[y]));
+ createChart('trendChart','line',{labels:years,datasets:[{label:'Rata-rata LST (°C)',data:av,borderColor:'#35d0ad',backgroundColor:'#35d0ad',tension:.2}]});
+ setTable('trendHead','trendBody',['Tahun','N record','Rata-rata LST (°C)','SD LST'],years.map(y=>[y,groups[y].length,fmt(mean(groups[y]),3),fmt(sd(groups[y]),3)]));
+ $('trendNote').textContent=years.length<2?'Kolom tahun/tanggal valid minimal dua tahun diperlukan untuk tren temporal.':'Ditemukan '+years.length+' tahun. Pastikan observasi lintas tahun sebanding secara musim, sensor, dan kualitas data sebelum menyimpulkan tren.';
+}
+function renderUhiGroups(){
+ const groups=[...new Set(records.map(r=>r.wilayah).filter(v=>v!==undefined&&String(v).trim()!==''))].sort();
+ const make=(id,selected)=>$(id).innerHTML=groups.map((g,i)=>`<option value="${esc(g)}" ${g===selected?'selected':''}>${esc(g)}</option>`).join('');
+ make('urbanGroup',groups.includes('Pontianak Kota')?'Pontianak Kota':groups[0]);
+ make('refGroup',groups.includes('Pontianak Utara')?'Pontianak Utara':groups[1]||groups[0]);
+ if(!groups.length){$('urbanGroup').innerHTML='<option value="">Kolom wilayah tidak tersedia</option>';$('refGroup').innerHTML='<option value="">Kolom wilayah tidak tersedia</option>'}
+ $('uhiResult').innerHTML='<div class="notice">Pilih dua kelompok wilayah untuk menghitung selisih rata-rata LST.</div>';
+}
+function calcUhi(){
+ const a=$('urbanGroup').value,b=$('refGroup').value;
+ const va=records.filter(r=>String(r.wilayah)===a&&num(r,'LST_C')!==null).map(r=>num(r,'LST_C'));
+ const vb=records.filter(r=>String(r.wilayah)===b&&num(r,'LST_C')!==null).map(r=>num(r,'LST_C'));
+ if(!va.length||!vb.length){$('uhiResult').innerHTML='<div class="notice">Data LST valid tidak tersedia pada satu atau kedua kelompok.</div>';return}
+ const d=mean(va)-mean(vb);
+ $('uhiResult').innerHTML=`<div class="metricgrid"><div class="card"><div class="klabel">Rata-rata ${esc(a)}</div><div class="kval">${fmt(mean(va),2)} °C</div><div class="ksub">N = ${va.length}</div></div><div class="card"><div class="klabel">Rata-rata ${esc(b)}</div><div class="kval">${fmt(mean(vb),2)} °C</div><div class="ksub">N = ${vb.length}</div></div><div class="card"><div class="klabel">ΔT (urban − referensi)</div><div class="kval" style="color:${d>=0?'#ffb45c':'#66b6f0'}">${d>=0?'+':''}${fmt(d,2)} °C</div><div class="ksub">${dataStatus==='DUMMY_SIMULASI'?'SIMULASI':'Periksa definisi kelompok'}</div></div></div><p class="notice">Interpretasi bergantung pada definisi kelompok. Jangan menyebutnya intensitas UHI terverifikasi tanpa pemilihan area referensi yang dapat dipertanggungjawabkan.</p>`;
+}
+function csvEscape(v){const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function download(name,content,type='text/plain;charset=utf-8'){const blob=new Blob(['\ufeff'+content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+function csv(rows){return rows.map(r=>r.map(csvEscape).join(',')).join('\r\n')}
+function exportStats(){const out=[['Variabel','N_valid','Rata-rata','Median','SD_sampel','Minimum','Maksimum','Rentang','Status']];vars.forEach(k=>{const a=values(k);out.push([k,a.length,mean(a),median(a),sd(a),Math.min(...a),Math.max(...a),Math.max(...a)-Math.min(...a),dataStatus])});download('UHI_statistik_deskriptif.csv',csv(out),'text/csv;charset=utf-8')}
+function exportCorr(){const out=[['Variabel',...vars]];vars.forEach(a=>out.push([a,...vars.map(b=>pearson(records.filter(r=>num(r,a)!==null&&num(r,b)!==null).map(r=>num(r,a)),records.filter(r=>num(r,a)!==null&&num(r,b)!==null).map(r=>num(r,b))))]));download('UHI_korelasi_pearson.csv',csv(out),'text/csv;charset=utf-8')}
+function exportTrend(){const g={};records.forEach(r=>{let y=num(r,'year');if(y===null&&r.date){const m=String(r.date).match(/(19|20)\d{2}/);if(m)y=+m[0]}const l=num(r,'LST_C');if(y!==null&&l!==null)(g[y]??=[]).push(l)});download('UHI_tren_tahunan.csv',csv([['Tahun','N_record','Rata_rata_LST_C','SD_LST_C'],...Object.keys(g).sort((a,b)=>+a-+b).map(y=>[y,g[y].length,mean(g[y]),sd(g[y])])]),'text/csv;charset=utf-8')}
+function exportReport(){const html=`<!doctype html><meta charset="utf-8"><title>Laporan UHI</title><h1>Laporan Statistic Analyzer UHI Pontianak</h1><p>Dataset: ${esc(datasetName)} | Status: ${esc(dataStatus)} | N record: ${records.length}</p><h2>Statistik deskriptif</h2><table border="1" cellpadding="6"><tr><th>Variabel</th><th>N</th><th>Mean</th><th>Median</th><th>SD</th><th>Min</th><th>Max</th></tr>${vars.map(k=>{const a=values(k);return `<tr><td>${k}</td><td>${a.length}</td><td>${fmt(mean(a))}</td><td>${fmt(median(a))}</td><td>${fmt(sd(a))}</td><td>${fmt(Math.min(...a))}</td><td>${fmt(Math.max(...a))}</td></tr>`}).join('')}</table><h2>Korelasi Pearson</h2><table border="1" cellpadding="6"><tr><th>Variabel</th>${vars.map(k=>`<th>${k}</th>`).join('')}</tr>${vars.map(a=>`<tr><td>${a}</td>${vars.map(b=>`<td>${fmt(pearson(records.filter(r=>num(r,a)!==null&&num(r,b)!==null).map(r=>num(r,a)),records.filter(r=>num(r,a)!==null&&num(r,b)!==null).map(r=>num(r,b))))}</td>`).join('')}</tr>`).join('')}</table><p><b>Catatan:</b> hasil bergantung pada data yang diimpor. Dataset dummy bukan observasi aktual.</p>`;download('Laporan_UHI_Statistic_Analyzer.html',html,'text/html;charset=utf-8')}
+function setDataset(rows,name,status){records=rows;datasetName=name;dataStatus=status;render()}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+b.dataset.tab));if(b.dataset.tab==='correlation')renderCorrelation();if(b.dataset.tab==='regression')renderRegression()});
+$('importBtn').addEventListener('click',async()=>{const f=$('csvFile').files[0];if(!f){$('importStatus').textContent='Pilih file Excel (.xlsx/.xls) atau CSV terlebih dahulu.';return}try{
+ let rows;
+ const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext==='xlsx'||ext==='xls'){rows=parseExcel(await f.arrayBuffer())}
+ else if(ext==='csv'){rows=parseCSV(await f.text())}
+ else throw Error('Format tidak didukung. Pilih .xlsx, .xls, atau .csv.');
+ if(!rows.length)throw Error('Tidak ada record. Periksa sheet pertama dan baris header.');
+ setDataset(rows,f.name,'IMPORTED');
+ const valid=rows.filter(r=>vars.some(k=>num(r,k)!==null)).length;
+ const missing=vars.map(k=>`${k}: ${rows.filter(r=>num(r,k)===null).length} kosong/non-numerik`).join('; ');
+ $('importStatus').textContent=`Berhasil membaca ${rows.length.toLocaleString('id-ID')} record dari ${f.name}.`;
+ $('validation').innerHTML=`Record terbaca: <b>${rows.length}</b><br>Record dengan minimal satu variabel analitik numerik: <b>${valid}</b><br>${esc(missing)}<br>Koordinat valid: ${rows.filter(r=>num(r,'latitude')!==null&&num(r,'longitude')!==null).length}<br>Kolom tersedia: ${esc([...new Set(rows.flatMap(r=>Object.keys(r)))].join(', '))}`;
+ }catch(e){$('importStatus').textContent='Gagal impor: '+e.message}});
+$('loadDemo').addEventListener('click',()=>{setDataset(demo.map(r=>({...r})),'Dataset dummy bawaan','DUMMY_SIMULASI');$('importStatus').textContent=`Data dummy dimuat: ${records.length} record.`;$('validation').textContent='Dataset buatan untuk uji fungsi; bukan observasi satelit.'});
+$('deleteData').addEventListener('click',()=>{
+ if(!confirm('Hapus SEMUA data aktif dari aplikasi? Tindakan ini tidak dapat dibatalkan.'))return;
+ setDataset([],'Data kosong','EMPTY');
+ $('csvFile').value='';
+ $('dataTag').textContent='TIDAK ADA DATA';
+ $('banner').innerHTML='<b>Data telah dihapus.</b> Impor CSV atau muat data dummy untuk memulai analisis.';
+ $('validation').textContent='Semua record telah dihapus dari sesi aplikasi ini.';
+ $('importStatus').textContent='Semua data telah dihapus.';
+});
+$('downloadTemplate').addEventListener('click',()=>download('template_UHI.csv','id,date,year,month,wilayah,latitude,longitude,LST_C,NDVI,NDBI\\nD001,2024-07-15,2024,7,Pontianak Kota,-0.0265,109.3370,35.2,0.32,0.28\\n','text/csv;charset=utf-8'));
+$('calcUhi').addEventListener('click',calcUhi);
+$('exportData').addEventListener('click',()=>{
+ const heads=columns.length?columns:[...new Set(records.flatMap(r=>Object.keys(r)))];
+ if(typeof XLSX==='undefined'){download('UHI_dataset_aktif.csv',csv([heads,...records.map(r=>heads.map(h=>r[h]))]),'text/csv;charset=utf-8');$('exportStatus').textContent='Pustaka Excel tidak termuat; dataset diekspor sebagai CSV. Pastikan internet aktif untuk ekspor XLSX.';return}
+ const ws=XLSX.utils.aoa_to_sheet([heads,...records.map(r=>heads.map(h=>r[h]??''))]);
+ ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,records.length),c:Math.max(0,heads.length-1)}})};
+ ws['!freeze']={xSplit:0,ySplit:1,topLeftCell:'A2',activePane:'bottomLeft',state:'frozen'};
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Dataset Aktif');
+ XLSX.writeFile(wb,'UHI_dataset_aktif.xlsx');
+ $('exportStatus').textContent=`Dataset diekspor ke Excel XLSX: ${records.length} record dan ${heads.length} kolom.`;
+});
+$('exportStats').addEventListener('click',exportStats);$('exportCorr').addEventListener('click',exportCorr);$('exportTrend').addEventListener('click',exportTrend);$('exportReport').addEventListener('click',exportReport);
+setDataset(demo,'Dataset dummy bawaan','DUMMY_SIMULASI');
+})();
+</script>
+</body></html>
